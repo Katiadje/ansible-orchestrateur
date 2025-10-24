@@ -1,0 +1,44 @@
+# Fichier de définition des tâches à exécuter
+# Format: liste de tâches avec module et paramètres
+
+tasks:
+  # Installation d'un paquet
+  - module: apt
+    params:
+      name: nginx-common
+      state: present
+
+  # Démarrage d'un service
+  - module: service
+    params:
+      name: nginx
+      state: started
+      enabled: true
+
+  # Configuration d'un paramètre système
+  - module: sysctl
+    params:
+      name: net.core.somaxconn
+      value: 8192
+      permanent: false
+
+  # Téléchargement d'un fichier depuis le serveur
+  - module: copy
+    params:
+      src: ./dummy.txt          # ← ce fichier doit exister dans ton dossier projet
+      dest: /home/katia/dummy.txt
+      direction: upload  
+
+  # Application d'un template Jinja2
+  - module: template
+    params:
+      src: templates/nginx.conf.j2
+      dest: /home/katia/nginx-default.conf
+      vars:
+        listen_port: 8000
+        server_name: _
+
+  # Exécution d'une commande personnalisée
+  - module: command
+    params:
+      cmd: echo "test" > /tmp/dummy-file
